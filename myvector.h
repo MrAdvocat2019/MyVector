@@ -3,8 +3,9 @@
 #include <cstddef>
 #include <iterator>
 #include <memory>
-// Я старался сделать нормально. В итоге этот вектор безопасен но не умеет работать с классами которые не default constructible,
-// все методы бороться с эти оказались полным гавнищем, и мне не понравилось, поэтому мой вектор гавно, но лишь иногда.
+// Я старался сделать нормально. В итоге этот вектор безопасен но не умеет работать с классами
+// которые не default constructible, все методы бороться с эти оказались еще хуже, и мне не
+// понравилось, поэтому мой вектор не работает, но лишь иногда
 template <typename T>
 class Vector {
 public:
@@ -21,13 +22,15 @@ public:
     // ctrs
     Vector() = default;
 
-    explicit Vector(size_t count): data_(std::make_unique<ValueType[]>(count)), size_(count), capacity_(count) {
+    explicit Vector(size_t count)
+        : data_(std::make_unique<ValueType[]>(count)), size_(count), capacity_(count) {
         for (size_t i = 0; i < count; ++i) {
             data_[i] = T();
         }
     }
 
-    Vector(size_t count, const T &value): data_(std::make_unique<ValueType[]>(count)), size_(count), capacity_(count) {
+    Vector(size_t count, const T &value)
+        : data_(std::make_unique<ValueType[]>(count)), size_(count), capacity_(count) {
         for (size_t i = 0; i < count; ++i) {
             data_[i] = value;
         }
@@ -35,26 +38,33 @@ public:
 
     template <std::input_iterator InputIt>
     Vector(InputIt first, InputIt last) {
-        for (;first < last; ++first) {
+        for (; first < last; ++first) {
             PushBack(*first);
         }
     }
 
-    Vector(const Vector &other): data_(std::make_unique<ValueType[]>(other.capacity_)), size_(other.size_), capacity_(other.capacity_) {
+    Vector(const Vector &other)
+        : data_(std::make_unique<ValueType[]>(other.capacity_)),
+          size_(other.size_),
+          capacity_(other.capacity_) {
         for (size_t i = 0; i < size_; ++i) {
             data_[i] = other.data_[i];
         }
     }
 
-    Vector(Vector &&other) noexcept : data_(std::move(other.data_)), size_(other.size_), capacity_(other.capacity_) {
+    Vector(Vector &&other) noexcept
+        : data_(std::move(other.data_)), size_(other.size_), capacity_(other.capacity_) {
         other.size_ = 0;
         other.capacity_ = 0;
         other.data_ = nullptr;
     }
 
-    Vector(std::initializer_list<ValueType> init): data_(std::make_unique<ValueType[]>(init.size())), size_(init.size()), capacity_(init.size()) {
+    Vector(std::initializer_list<ValueType> init)
+        : data_(std::make_unique<ValueType[]>(init.size())),
+          size_(init.size()),
+          capacity_(init.size()) {
         size_t i = 0;
-        for (const auto& elem: init) {
+        for (const auto &elem : init) {
             data_[i++] = elem;
         }
     };
@@ -94,7 +104,7 @@ public:
         size_ = init.size();
         capacity_ = init.size();
         size_t i = 0;
-        for (const auto& elem: init) {
+        for (const auto &elem : init) {
             data_[i++] = elem;
         }
         return *this;
@@ -123,7 +133,7 @@ public:
         size_ = ilist.size();
         capacity_ = ilist.size();
         size_t i = 0;
-        for (const auto& elem: ilist) {
+        for (const auto &elem : ilist) {
             data_[i++] = elem;
         }
     }
@@ -224,13 +234,13 @@ public:
     bool Empty() const {
         return size_ == 0;
     }
-    SizeType Size() const{
+    SizeType Size() const {
         return size_;
     }
-    SizeType MaxSize() const{
+    SizeType MaxSize() const {
         return std::numeric_limits<size_t>::max() / sizeof(T);
     }
-    SizeType Capacity() const{
+    SizeType Capacity() const {
         return capacity_;
     }
     void Reserve(SizeType new_capacity) {
@@ -257,7 +267,7 @@ public:
     void Clear() {
         size_ = 0;
     }
-    Iterator Insert(ConstIterator pos, const T& value) {
+    Iterator Insert(ConstIterator pos, const T &value) {
         size_t idx = pos - Begin();
         ChangeSizeIfNeeded(1);
         for (size_t i = size_; i-- > idx;) {
@@ -267,7 +277,7 @@ public:
             data_[idx] = value;
             ++size_;
         } catch (...) {
-            for (size_t i = idx; i < size_;++i) {
+            for (size_t i = idx; i < size_; ++i) {
                 data_[i] = std::move_if_noexcept(data_[i + 1]);
             }
             throw;
@@ -275,7 +285,7 @@ public:
 
         return Begin() + idx;
     }
-    Iterator Insert(ConstIterator pos, T&& value) {
+    Iterator Insert(ConstIterator pos, T &&value) {
         size_t idx = pos - Begin();
         ChangeSizeIfNeeded(1);
         for (size_t i = size_; i-- > idx;) {
@@ -285,7 +295,7 @@ public:
         ++size_;
         return Begin() + idx;
     };
-    Iterator Insert(ConstIterator pos, SizeType count, const T& value) {
+    Iterator Insert(ConstIterator pos, SizeType count, const T &value) {
         size_t idx = pos - Begin();
         ChangeSizeIfNeeded(count);
         for (size_t i = size_; i-- > idx;) {
@@ -317,7 +327,7 @@ public:
                 data_[idx + i] = ilist[i];
             }
         } catch (...) {
-            for (size_t i = idx; i < size_;++i) {
+            for (size_t i = idx; i < size_; ++i) {
                 data_[i] = std::move_if_noexcept(data_[i + count]);
             }
             throw;
@@ -328,7 +338,7 @@ public:
     }
 
     template <class... Args>
-Iterator Emplace(ConstIterator pos, Args&&... args) {
+    Iterator Emplace(ConstIterator pos, Args &&...args) {
         size_t idx = pos - Begin();
 
         if (size_ == capacity_) {
@@ -352,7 +362,7 @@ Iterator Emplace(ConstIterator pos, Args&&... args) {
             capacity_ = new_capacity;
         } else {
             for (size_t i = size_; i-- > idx;) {
-                data_[i] = std::move_if_noexcept(data_[i-1]);
+                data_[i] = std::move_if_noexcept(data_[i - 1]);
             }
             try {
                 std::construct_at(data_.get() + idx, std::forward<Args>(args)...);
@@ -385,15 +395,15 @@ Iterator Emplace(ConstIterator pos, Args&&... args) {
         return Begin() + idx;
     }
 
-    void PushBack(const T& value) {
+    void PushBack(const T &value) {
         Insert(End(), value);
     }
-    void PushBack(T&& value) {
+    void PushBack(T &&value) {
         Insert(End(), std::move(value));
     }
 
-    template< class... Args >
-    ConstReference EmplaceBack(Args&&... args) {
+    template <class... Args>
+    ConstReference EmplaceBack(Args &&...args) {
         Emplace(End(), std::forward<Args>(args)...);
         return *(Begin() + size_ - 1);
     }
@@ -412,13 +422,12 @@ Iterator Emplace(ConstIterator pos, Args&&... args) {
             data_ = std::move(new_data);
             size_ = count;
             capacity_ = count;
-        }
-        else if (count > size_) {
+        } else if (count > size_) {
             Reserve(count);
             size_ = count;
         }
     }
-    void Resize(SizeType count, const ValueType& value) {
+    void Resize(SizeType count, const ValueType &value) {
         if (count < size_) {
             std::unique_ptr<T[]> new_data = std::make_unique<T[]>(count);
             for (size_t i = 0; i < count; ++i) {
@@ -427,8 +436,7 @@ Iterator Emplace(ConstIterator pos, Args&&... args) {
             data_ = std::move(new_data);
             size_ = count;
             capacity_ = count;
-        }
-        else if (count > size_) {
+        } else if (count > size_) {
             Reserve(count);
             for (size_t i = size_; i < count; ++i) {
                 data_[i] = value;
@@ -436,11 +444,12 @@ Iterator Emplace(ConstIterator pos, Args&&... args) {
             size_ = count;
         }
     }
-    void Swap(Vector& other) noexcept {
+    void Swap(Vector &other) noexcept {
         std::swap(data_, other.data_);
         std::swap(size_, other.size_);
         std::swap(capacity_, other.capacity_);
     }
+
 private:
     std::unique_ptr<ValueType[]> data_;
     SizeType size_ = 0;
